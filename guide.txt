@@ -1,0 +1,271 @@
+Luminous Wealth AI - Full Local Setup and Running Guide
+
+Project Overview
+
+This project is a full-stack app with:
+- backend/ = FastAPI + PostgreSQL + Redis + ML
+- frontend/ = static HTML/CSS/JS dashboard
+
+Best local setup:
+- Run Postgres and Redis with Docker
+- Run the backend locally with Python
+- Run the frontend locally with a simple static server
+
+What You Need Installed
+
+- Python 3.11 or 3.12
+- Git
+- Docker Desktop
+- A browser
+- Optional: VS Code
+
+Project Structure
+
+- backend/main.py starts the API
+- backend/requirements.txt has Python dependencies
+- backend/.env stores local config
+- frontend/index.html is the main dashboard
+- frontend/js/api.js connects frontend to backend
+- docker-compose.yml runs Postgres and Redis locally
+
+1. Clone the Project
+
+Open PowerShell and run:
+
+git clone https://github.com/AyushMondal2004/luminous-wealth-ai.git
+cd "luminous-wealth-ai"
+
+If you already have the folder, just open it:
+
+cd "D:\Programs File\Projects\luminous-wealth-ai"
+
+2. Start Database Services
+
+This project uses PostgreSQL and Redis.
+
+Run:
+
+docker compose up -d postgres redis
+
+If port 5432 is already busy on your machine, change the Postgres port in docker-compose.yml from:
+
+- "5432:5432"
+
+to:
+
+- "5433:5432"
+
+Then your backend .env should use port 5433 instead of 5432.
+
+3. Create Backend Environment File
+
+Go into the backend folder:
+
+cd backend
+
+Create a file named .env and paste this:
+
+APP_ENV=development
+DEBUG=true
+
+DATABASE_URL=postgresql://postgres:luminous123@localhost:5432/luminous_wealth
+REDIS_URL=redis://localhost:6379
+
+SECRET_KEY=Qx7vN2pLk9Tz4mYw8Rj3Hs6Df1Ua5Be0Cn4Gp7Vx2Mz
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8080,http://127.0.0.1:5500
+
+ANTHROPIC_API_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+If you changed Postgres to port 5433, then use:
+
+DATABASE_URL=postgresql://postgres:luminous123@localhost:5433/luminous_wealth
+
+What Each Variable Means
+
+- DATABASE_URL: PostgreSQL connection
+- REDIS_URL: Redis connection
+- SECRET_KEY: JWT/auth secret
+- ANTHROPIC_API_KEY: optional, needed for AI chat
+- GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET: optional, for Google OAuth
+
+4. Create Python Virtual Environment
+
+Still inside backend:
+
+python -m venv .venv
+
+5. Activate the Virtual Environment
+
+.venv\Scripts\Activate.ps1
+
+If PowerShell blocks it:
+
+Set-ExecutionPolicy -Scope Process Bypass
+.venv\Scripts\Activate.ps1
+
+You should then see (.venv) in the terminal.
+
+6. Install Python Dependencies
+
+pip install -r requirements.txt
+
+This installs:
+- FastAPI
+- Uvicorn
+- SQLAlchemy
+- psycopg2
+- pandas
+- scikit-learn
+- statsmodels
+- Anthropic SDK
+- and other backend packages
+
+7. Start the Backend
+
+Run:
+
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+If successful, you should see startup logs and database table creation on the first run.
+
+Test these in browser:
+- http://localhost:8000
+- http://localhost:8000/health
+- http://localhost:8000/docs
+
+8. Start the Frontend
+
+Open a second PowerShell window.
+
+Run:
+
+cd "D:\Programs File\Projects\luminous-wealth-ai\frontend"
+python -m http.server 3000
+
+Then open:
+- http://localhost:3000
+
+9. First Run Inside the App
+
+When the frontend opens:
+
+1. Go to the dashboard
+2. Click Seed Demo Data
+3. Wait a few seconds
+4. The dashboard, transactions, goals, and alerts should populate
+
+10. What Works Without API Keys
+
+You can run most of the project without any external keys.
+
+Works without ANTHROPIC_API_KEY:
+- Dashboard
+- Transactions
+- Goals
+- Analytics
+- Demo data
+- Most anomaly pages
+- Basic ML prediction flow
+
+Limited without ANTHROPIC_API_KEY:
+- AI chat
+- Claude-generated insights
+- AI-generated explanations may fall back to default text
+
+You can leave these blank for now:
+
+ANTHROPIC_API_KEY=
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+11. How the App Behaves
+
+- Backend auto-creates DB tables on startup
+- Frontend calls backend at http://localhost:8000
+- The app uses a demo user flow for many features
+- profile.html exists and is linked in navigation
+- Most frontend pages are standalone static pages
+
+12. Useful Local URLs
+
+- Dashboard: http://localhost:3000/index.html
+- Analytics: http://localhost:3000/analytics.html
+- AI Chat: http://localhost:3000/ai-chat.html
+- Goals: http://localhost:3000/goals.html
+- Alerts: http://localhost:3000/alerts.html
+- Profile: http://localhost:3000/profile.html
+
+13. How to Stop the Project
+
+To stop frontend/backend:
+- press Ctrl + C in each terminal
+
+To stop Docker services:
+
+docker compose down
+
+To stop and remove the Postgres volume too:
+
+docker compose down -v
+
+That deletes local database data, so only do that if you want a clean reset.
+
+14. Common Problems and Fixes
+
+Port 5432 already allocated
+- Another Postgres is using it
+- Change Docker Postgres mapping to 5433:5432
+- Update DATABASE_URL
+
+Frontend loads but no data
+- Backend is not running
+- Check http://localhost:8000/health
+- Make sure frontend is served from python -m http.server 3000
+
+Yellow underline on imports in VS Code
+- VS Code is using the wrong Python interpreter
+- Select:
+D:\Programs File\Projects\luminous-wealth-ai\backend\.venv\Scripts\python.exe
+
+AI chat not working
+- ANTHROPIC_API_KEY is blank
+- That is expected until you add a real key
+
+docker compose up --build fails
+- This repo's full Docker setup is not fully ready as-is
+- Use Docker only for postgres and redis
+- Run backend/frontend locally as described above
+
+15. Daily Run Commands
+
+When you want to run the project again later:
+
+Terminal 1:
+cd "D:\Programs File\Projects\luminous-wealth-ai"
+docker compose up -d postgres redis
+
+Terminal 2:
+cd "D:\Programs File\Projects\luminous-wealth-ai\backend"
+.venv\Scripts\Activate.ps1
+uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+Terminal 3:
+cd "D:\Programs File\Projects\luminous-wealth-ai\frontend"
+python -m http.server 3000
+
+Then open:
+- http://localhost:3000
+
+16. Recommended Next Improvements
+
+After local setup, the best next upgrades are:
+- add a proper backend .env.example
+- fix full Docker support
+- make frontend API base configurable
+- tighten auth beyond demo-user behavior
+- add a proper frontend build/deploy flow
