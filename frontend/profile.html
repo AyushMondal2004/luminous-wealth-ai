@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Luminous Wealth | Profile & Settings</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="css/design-system.css"/>
+<style>
+/* Page-specific overrides */
+.bg-glow {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 40% at 80% 10%, rgba(110,155,255,0.05) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(200,177,240,0.04) 0%, transparent 60%),
+    #0a0a0c;
+}
+
+/* Section headers */
+.section-label {
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--text-muted); margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ""; flex: 1; height: 1px; background: var(--surface-border); }
+
+/* Bank card */
+.bank-card {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 16px; border-radius: var(--radius-md);
+  background: rgba(24,24,30,0.6);
+  border: 1px solid var(--surface-border);
+  transition: border-color var(--transition-normal), background var(--transition-normal);
+  cursor: pointer;
+}
+.bank-card:hover { border-color: rgba(110,155,255,0.25); background: rgba(30,30,38,0.7); }
+.bank-card.error  { border-color: rgba(255,113,108,0.25) !important; }
+
+/* Toggle switch */
+.toggle-wrap { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(37,37,48,0.4); }
+.toggle-wrap:last-child { border-bottom: none; }
+.toggle { position: relative; width: 44px; height: 24px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0; border-radius: 12px;
+  background: var(--surface-border); cursor: pointer;
+  transition: background var(--transition-normal);
+}
+.toggle-slider::before {
+  content: ""; position: absolute;
+  width: 18px; height: 18px; left: 3px; bottom: 3px;
+  background: white; border-radius: 50%;
+  transition: transform var(--transition-normal);
+}
+.toggle input:checked + .toggle-slider { background: var(--primary); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(20px); }
+
+/* Range slider */
+input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 4px;
+  background: var(--surface-border); border-radius: 99px; outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--primary);
+  cursor: pointer; box-shadow: 0 0 8px rgba(110,155,255,0.4);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--primary); cursor: pointer; border: none;
+}
+
+/* Stats pill */
+.stat-pill {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 16px; border-radius: var(--radius-md);
+  background: rgba(17,17,21,0.6);
+  border: 1px solid var(--surface-border); flex: 1;
+}
+.stat-pill-value { font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; color: white; }
+.stat-pill-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 3px; }
+
+/* Avatar initials */
+.avatar-lg {
+  width: 72px; height: 72px; border-radius: 22px;
+  background: linear-gradient(135deg, var(--primary), var(--tertiary));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: 1.6rem; color: white;
+  box-shadow: 0 8px 24px rgba(110,155,255,0.25);
+  flex-shrink: 0; position: relative; cursor: pointer;
+}
+.avatar-lg:hover::after {
+  content: "Change";
+  position: absolute; inset: 0; border-radius: 22px;
+  background: rgba(0,0,0,0.5); display: flex; align-items: center;
+  justify-content: center; font-size: 0.7rem; color: white; font-family: var(--font-sans);
+  font-weight: 600; display: flex; /* flex trick for centering */
+  align-items: center; justify-content: center;
+}
+
+/* Activity log row */
+.log-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid rgba(37,37,48,0.35);
+  font-size: 0.82rem;
+}
+.log-row:last-child { border-bottom: none; }
+.log-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<!-- ═══ TOP NAV ════════════════════════════════════════════════════════════ -->
+<nav class="topnav">
+  <span class="logo">✦ Luminous</span>
+  <div class="hidden md:flex items-center gap-5 ml-4">
+    <a href="index.html"    class="nav-link">Dashboard</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    <a href="ai-chat.html"  class="nav-link">AI Chat</a>
+    <a href="goals.html"    class="nav-link">Goals</a>
+    <a href="alerts.html"   class="nav-link">Alerts</a>
+    <a href="profile.html"  class="nav-link active">Profile</a>
+  </div>
+  <div class="ml-auto flex items-center gap-3">
+    <div id="api-status-dot" class="pulse-dot pulse-dot-error"></div>
+    <span id="api-status-label" style="font-size:0.72rem;color:var(--error)">Checking...</span>
+    <a href="profile.html" class="avatar-lg" style="width:32px;height:32px;font-size:0.9rem;border-radius:10px;box-shadow:none" id="nav-avatar">A</a>
+  </div>
+</nav>
+
+<div style="position:relative;z-index:1">
+  <div style="max-width:1100px;margin:0 auto;padding:40px 24px">
+
+    <!-- ── PAGE HEADER ─────────────────────────────────────────────────── -->
+    <div style="margin-bottom:36px">
+      <span style="font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary);display:block;margin-bottom:6px">Account</span>
+      <h1 style="font-family:var(--font-display);font-weight:800;font-size:2.2rem;color:white;margin-bottom:6px">Profile & Settings</h1>
+      <p style="color:var(--text-muted);font-size:0.875rem">Manage your identity, connected accounts, and AI preferences</p>
+    </div>
+
+    <div class="grid" style="grid-template-columns:1fr 1fr;gap:28px;display:grid">
+
+      <!-- ═══════════════ LEFT COLUMN ══════════════════════════════════ -->
+      <div style="display:flex;flex-direction:column;gap:24px">
+
+        <!-- ── Profile Card ──────────────────────────────────────────── -->
+        <div class="glass card" style="border-radius:var(--radius-2xl)">
+          <div class="section-label">Identity</div>
+
+          <!-- Avatar + name row -->
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px">
+            <div class="avatar-lg" id="profile-avatar" title="Click to change photo">A</div>
+            <div>
+              <div id="profile-name-display" style="font-weight:700;font-size:1.1rem;color:white">Loading...</div>
+              <div id="profile-email-display" style="font-size:0.82rem;color:var(--text-muted);margin-top:3px">loading@example.com</div>
+              <div style="margin-top:8px;display:flex;gap:8px">
+                <span class="badge badge-primary">Pro Member</span>
+                <span id="profile-member-since" class="badge badge-muted">—</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stats pills -->
+          <div style="display:flex;gap:10px;margin-bottom:24px">
+            <div class="stat-pill">
+              <div class="stat-pill-value" id="stat-txn-count">—</div>
+              <div class="stat-pill-label">Transactions</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-pill-value" id="stat-goals-count">—</div>
+              <div class="stat-pill-label">Goals</div>
+            </div>
+            <div class="stat-pill">
+              <div class="stat-pill-value" id="stat-health-score" style="color:var(--secondary)">—</div>
+              <div class="stat-pill-label">Health Score</div>
+            </div>
+          </div>
+
+          <!-- Form fields -->
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="form-group">
+              <label class="form-label">Display Name</label>
+              <input id="f-name" class="form-input" type="text" placeholder="Your full name"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input id="f-email" class="form-input" type="email" placeholder="you@example.com"/>
+            </div>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;display:grid">
+              <div class="form-group">
+                <label class="form-label">Monthly Income ($)</label>
+                <input id="f-income" class="form-input" type="number" placeholder="8000"/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Monthly Budget ($)</label>
+                <input id="f-budget" class="form-input" type="number" placeholder="6000"/>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Bio</label>
+              <textarea id="f-bio" class="form-textarea" placeholder="A bit about your financial goals..."></textarea>
+            </div>
+            <button onclick="saveProfile()" id="save-profile-btn" class="btn btn-primary" style="align-self:flex-end">
+              <span class="material-symbols-outlined icon-sm">save</span> Save Changes
+            </button>
+          </div>
+        </div>
+
+        <!-- ── Security ───────────────────────────────────────────────── -->
+        <div class="glass card" style="border-radius:var(--radius-2xl)">
+          <div class="section-label">Security</div>
+
+          <div class="toggle-wrap">
+            <div>
+              <div style="font-size:0.875rem;font-weight:500;color:white">Two-Factor Authentication</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">Extra layer of login security via SMS or TOTP</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="toggle-2fa" checked/><span class="toggle-slider"></span></label>
+          </div>
+
+          <div class="toggle-wrap">
+            <div>
+              <div style="font-size:0.875rem;font-weight:500;color:white">Anomaly Alert Emails</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">Get emailed when suspicious activity is detected</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="toggle-alerts" checked/><span class="toggle-slider"></span></label>
+          </div>
+
+          <div class="toggle-wrap">
+            <div>
+              <div style="font-size:0.875rem;font-weight:500;color:white">Weekly AI Digest</div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px">Receive a weekly financial summary from Obsidian AI</div>
+            </div>
+            <label class="toggle"><input type="checkbox" id="toggle-digest"/><span class="toggle-slider"></span></label>
+          </div>
+
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(37,37,48,0.5)">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem;margin-bottom:10px">
+              <span style="color:var(--text-muted)">Last Login</span>
+              <span style="color:white;font-weight:500" id="last-login">—</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
+              <span style="color:var(--text-muted)">Active Sessions</span>
+              <span style="color:var(--secondary);font-weight:600">2 devices</span>
+            </div>
+            <button onclick="showPasswordModal()" class="btn btn-ghost w-full" style="margin-top:14px;font-size:0.8rem">
+              <span class="material-symbols-outlined icon-sm">lock</span> Change Password
+            </button>
+          </div>
+        </div>
+
+      </div><!-- end left column -->
+
+      <!-- ═══════════════ RIGHT COLUMN ═════════════════════════════════ -->
+      <div style="display:flex;flex-direction:column;gap:24px">
+
+        <!-- ── Connected Accounts ─────────────────────────────────────── -->
+        <div class="glass card" style="border-radius:var(--radius-2xl)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="section-label" style="margin-bottom:0;flex:1">Connected Nodes</div>
+            <button onclick="showAddBankModal()" class="btn btn-sm btn-outline-primary" style="margin-left:12px">
+              <span class="material-symbols-outlined icon-sm">add</span> Connect
+            </button>
+          </div>
+
+          <div id="bank-list" style="display:flex;flex-direction:column;gap:10px">
+            <!-- Synced -->
+            <div class="bank-card" onclick="">
+              <div style="width:44px;height:44px;border-radius:14px;background:rgba(37,37,48,0.6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.1rem;color:var(--primary);flex-shrink:0">GS</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:600;color:white;font-size:0.875rem">Goldman Sachs</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">•••• 8821 — Private Wealth</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0">
+                <div style="display:flex;align-items:center;gap:5px;justify-content:flex-end">
+                  <div class="pulse-dot pulse-dot-success" style="width:6px;height:6px"></div>
+                  <span style="font-size:0.68rem;color:var(--secondary);font-weight:700">SYNCED</span>
+                </div>
+                <div style="font-size:0.65rem;color:var(--text-dim);margin-top:2px">2 mins ago</div>
+              </div>
+            </div>
+
+            <!-- Syncing -->
+            <div class="bank-card">
+              <div style="width:44px;height:44px;border-radius:14px;background:rgba(37,37,48,0.6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:var(--tertiary);flex-shrink:0">CB</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-weight:600;color:white;font-size:0.875rem">Coinbase Pro</div>
+                <div style="font-size:0.72rem;color:var(--text-muted)">Digital Assets Portfolio</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0">
+                <div style="display:flex;align-items:center;gap:5px;justify-content:flex-end">
+                  <div class="pulse-dot pulse-dot-primary" style="width:6px;height:6px"></div>
+                  <span style="font-size:0.68rem;color:var(--primary);font-weight:700">SYNCING</span>
+                </div>
+                <div style="font-size:0.65rem;color:var(--text-dim);margin-top:2px">In progress</div>
+              </div>
+            </div>
+
+            <!-- Error -->
+            <div class="bank-card error">
+              <div style="width:44px;height:44px;border-radius:14px;background:rgba(37,37,48,0.4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:var(--text-dim);flex-shrink:0;opacity:0.5">HS</div>
+              <div style="flex:1;min-width:0;opacity:0.6">
+                <div style="font-weight:600;color:var(--text-secondary);font-size:0.875rem">HSBC Global</div>
+                <div style="font-size:0.72rem;color:var(--error)">Credentials expired</div>
+              </div>
+              <div style="flex-shrink:0">
+                <button onclick="LWApp.toast('Reconnect flow: re-enter OAuth credentials for HSBC.','info')" class="btn btn-sm btn-danger">Reconnect</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px;padding:12px;border-radius:var(--radius-md);background:rgba(0,228,117,0.05);border:1px solid rgba(0,228,117,0.12);font-size:0.75rem;color:var(--text-muted)">
+            <span class="material-symbols-outlined icon-sm" style="color:var(--secondary)">security</span>
+            All connections use bank-level 256-bit encryption. Luminous never stores raw credentials.
+          </div>
+        </div>
+
+        <!-- ── AI Advisory Tuning ──────────────────────────────────────── -->
+        <div class="glass card" style="border-radius:var(--radius-2xl)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div class="section-label" style="margin-bottom:0;flex:1">AI Preferences</div>
+            <span class="badge badge-tertiary">claude-sonnet-4-20250514</span>
+          </div>
+
+          <!-- Tone slider -->
+          <div style="margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:8px">
+              <span style="color:var(--text-secondary);font-weight:500">Advisory Tone</span>
+              <span id="tone-label" style="color:var(--tertiary);font-weight:600">Balanced</span>
+            </div>
+            <input type="range" id="ai-tone" min="0" max="100" value="50"
+              oninput="updateToneLabel(this.value)" style="accent-color:var(--tertiary)"/>
+            <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text-dim);margin-top:5px;text-transform:uppercase;letter-spacing:0.06em">
+              <span>Casual & Friendly</span>
+              <span>Analytical & Formal</span>
+            </div>
+          </div>
+
+          <!-- Response length -->
+          <div style="margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:8px">
+              <span style="color:var(--text-secondary);font-weight:500">Response Detail</span>
+              <span id="detail-label" style="color:var(--primary);font-weight:600">Standard</span>
+            </div>
+            <input type="range" id="ai-detail" min="0" max="100" value="50"
+              oninput="updateDetailLabel(this.value)" style="accent-color:var(--primary)"/>
+            <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text-dim);margin-top:5px;text-transform:uppercase;letter-spacing:0.06em">
+              <span>Concise</span>
+              <span>Comprehensive</span>
+            </div>
+          </div>
+
+          <!-- AI Toggles -->
+          <div class="toggle-wrap">
+            <div>
+              <div style="font-size:0.875rem;font-weight:500;color:white">Proactive Insights</div>
+              <div style="font-size:0.72rem;color:var(--text-muted)">AI suggests improvements automatically</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+          </div>
+
+          <div class="toggle-wrap">
+            <div>
+              <div style="font-size:0.875rem;font-weight:500;color:white">Include Market Context</div>
+              <div style="font-size:0.72rem;color:var(--text-muted)">Reference broader market data in responses</div>
+            </div>
+            <label class="toggle"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+          </div>
+
+          <div class="toggle-wrap">
+            <div>
+              <div style="font-size:0.875rem;font-weight:500;color:white">Explain ML Reasoning</div>
+              <div style="font-size:0.72rem;color:var(--text-muted)">Show how anomaly scores and predictions are derived</div>
+            </div>
+            <label class="toggle"><input type="checkbox"/><span class="toggle-slider"></span></label>
+          </div>
+
+          <button onclick="saveAISettings()" class="btn btn-outline-primary w-full" style="margin-top:16px;font-size:0.82rem">
+            <span class="material-symbols-outlined icon-sm">save</span> Save AI Preferences
+          </button>
+        </div>
+
+        <!-- ── Activity Log ────────────────────────────────────────────── -->
+        <div class="glass card" style="border-radius:var(--radius-2xl)">
+          <div class="section-label">Recent Activity</div>
+          <div id="activity-log">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+              <div class="spinner spinner-sm"></div>
+              <span style="color:var(--text-muted);font-size:0.82rem">Loading...</span>
+            </div>
+          </div>
+          <button onclick="LWApp.toast('Full activity log coming soon','info')" class="btn btn-ghost w-full" style="margin-top:14px;font-size:0.78rem">View All Activity</button>
+        </div>
+
+        <!-- ── Danger Zone ─────────────────────────────────────────────── -->
+        <div style="border-radius:var(--radius-2xl);padding:24px;border:1px solid rgba(255,113,108,0.2);background:rgba(255,113,108,0.03)">
+          <div class="section-label" style="color:var(--error)">Danger Zone</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button onclick="clearData()" class="btn btn-danger" style="justify-content:flex-start">
+              <span class="material-symbols-outlined icon-sm">delete_sweep</span> Clear All Transactions
+            </button>
+            <button onclick="LWApp.toast('Account deletion: contact support@luminous.io','error')" class="btn btn-danger" style="justify-content:flex-start">
+              <span class="material-symbols-outlined icon-sm">person_remove</span> Delete Account
+            </button>
+          </div>
+        </div>
+
+      </div><!-- end right column -->
+
+    </div><!-- end grid -->
+  </div>
+</div>
+
+<!-- ── Change Password Modal ──────────────────────────────────────────────── -->
+<div id="password-modal" class="modal-backdrop" style="display:none" onclick="LWApp.closeOnBackdrop(event,'password-modal')">
+  <div class="modal-box">
+    <div class="modal-title">Change Password</div>
+    <div class="modal-subtitle">Choose a strong password with at least 12 characters</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Current Password</label>
+        <input id="pw-current" class="form-input" type="password" placeholder="••••••••••"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">New Password</label>
+        <input id="pw-new" class="form-input" type="password" placeholder="Min. 12 characters"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm New Password</label>
+        <input id="pw-confirm" class="form-input" type="password" placeholder="Repeat password"/>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button onclick="LWApp.hideModal('password-modal')" class="btn btn-ghost" style="flex:1">Cancel</button>
+      <button onclick="changePassword()" class="btn btn-primary" style="flex:1">Update Password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Add Bank Modal ─────────────────────────────────────────────────────── -->
+<div id="add-bank-modal" class="modal-backdrop" style="display:none" onclick="LWApp.closeOnBackdrop(event,'add-bank-modal')">
+  <div class="modal-box">
+    <div class="modal-title">Connect a New Account</div>
+    <div class="modal-subtitle">Securely link your bank or investment account</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="form-group">
+        <label class="form-label">Institution Name</label>
+        <input id="bank-name" class="form-input" placeholder="e.g. Chase, ICICI, Zerodha"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Account Type</label>
+        <select id="bank-type" class="form-input form-select">
+          <option>Checking / Savings</option>
+          <option>Investment / Brokerage</option>
+          <option>Crypto Exchange</option>
+          <option>Credit Card</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Last 4 Digits (optional)</label>
+        <input id="bank-last4" class="form-input" placeholder="1234" maxlength="4"/>
+      </div>
+    </div>
+    <div style="margin-top:14px;padding:10px 14px;border-radius:var(--radius-md);background:rgba(110,155,255,0.06);border:1px solid rgba(110,155,255,0.15);font-size:0.75rem;color:var(--text-muted)">
+      <span class="material-symbols-outlined icon-sm" style="color:var(--primary)">lock</span>
+      In production this triggers Plaid / Stitch AI OAuth. Your credentials never touch our servers.
+    </div>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button onclick="LWApp.hideModal('add-bank-modal')" class="btn btn-ghost" style="flex:1">Cancel</button>
+      <button onclick="connectBank()" class="btn btn-primary" style="flex:1">
+        <span class="material-symbols-outlined icon-sm">link</span> Connect Account
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="lw-toast" class="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+// ─── Load Profile ──────────────────────────────────────────────────────────
+async function loadProfile() {
+  const user = await LW.Auth.me();
+  if (user) {
+    const initial = (user.name || "U")[0].toUpperCase();
+    document.getElementById("profile-avatar").textContent = initial;
+    document.getElementById("nav-avatar").textContent    = initial;
+    document.getElementById("profile-name-display").textContent  = user.name  || "—";
+    document.getElementById("profile-email-display").textContent = user.email || "—";
+    document.getElementById("f-name").value   = user.name  || "";
+    document.getElementById("f-email").value  = user.email || "";
+    document.getElementById("f-income").value = user.monthly_income || "";
+    document.getElementById("f-budget").value = user.monthly_budget || "";
+
+    const since = new Date(user.created_at);
+    document.getElementById("profile-member-since").textContent =
+      "Since " + since.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+
+    document.getElementById("last-login").textContent =
+      "Just now · " + (navigator.language || "en-US");
+  }
+
+  // Load stats in parallel
+  const [summary, goals, txns] = await Promise.all([
+    LW.Analytics.summary(),
+    LW.Goals.list(),
+    LW.Transactions.list(1000),
+  ]);
+
+  if (summary) {
+    const rate = summary.savings_rate || 0;
+    document.getElementById("stat-health-score").textContent = Math.min(100, Math.round(rate * 2)) + "%";
+  }
+  if (goals)  document.getElementById("stat-goals-count").textContent = goals.length;
+  if (txns)   document.getElementById("stat-txn-count").textContent   = txns.length;
+
+  loadActivityLog(txns);
+}
+
+// ─── Activity Log ──────────────────────────────────────────────────────────
+function loadActivityLog(txns) {
+  const el = document.getElementById("activity-log");
+  if (!txns?.length) {
+    el.innerHTML = `<div style="color:var(--text-muted);font-size:0.82rem;padding:8px 0">No activity yet. Add transactions to see your log.</div>`;
+    return;
+  }
+
+  const colors = { income: "var(--secondary)", expense: "var(--error)", transfer: "var(--primary)" };
+  const recent = txns.slice(0, 6);
+
+  el.innerHTML = recent.map(t => `
+    <div class="log-row">
+      <div class="log-dot" style="background:${colors[t.type] || "var(--text-muted)"}"></div>
+      <div style="flex:1;min-width:0">
+        <span style="color:var(--text-secondary);font-weight:500">${t.merchant}</span>
+        <span style="color:var(--text-dim);margin-left:6px">${t.category}</span>
+      </div>
+      <div style="color:${t.type==="income"?"var(--secondary)":"var(--error)"};font-weight:600;flex-shrink:0">
+        ${t.type==="income"?"+":"-"}$${t.amount.toFixed(2)}
+      </div>
+      <div style="color:var(--text-dim);font-size:0.68rem;flex-shrink:0;margin-left:10px;min-width:60px;text-align:right">
+        ${LWApp.fmt.timeAgo(t.date)}
+      </div>
+    </div>`).join("");
+}
+
+// ─── Save Profile ──────────────────────────────────────────────────────────
+async function saveProfile() {
+  LWApp.setLoading("save-profile-btn", true);
+  await new Promise(r => setTimeout(r, 600)); // Simulate API call
+  LWApp.setLoading("save-profile-btn", false);
+
+  const name = document.getElementById("f-name").value;
+  document.getElementById("profile-name-display").textContent = name || "—";
+  document.getElementById("profile-avatar").textContent = (name || "U")[0].toUpperCase();
+  document.getElementById("nav-avatar").textContent = (name || "U")[0].toUpperCase();
+
+  LWApp.toast("Profile updated ✓", "success");
+}
+
+// ─── AI Settings ──────────────────────────────────────────────────────────
+function updateToneLabel(val) {
+  const labels = ["Casual & Friendly", "Balanced", "Analytical", "Formal & Precise"];
+  const idx = Math.floor(val / 34);
+  document.getElementById("tone-label").textContent = labels[Math.min(3, idx)];
+}
+function updateDetailLabel(val) {
+  const labels = ["Brief", "Standard", "Detailed", "Comprehensive"];
+  const idx = Math.floor(val / 34);
+  document.getElementById("detail-label").textContent = labels[Math.min(3, idx)];
+}
+async function saveAISettings() {
+  await new Promise(r => setTimeout(r, 400));
+  LWApp.toast("AI preferences saved ✓", "success");
+}
+
+// ─── Password ──────────────────────────────────────────────────────────────
+function showPasswordModal()  { LWApp.showModal("password-modal"); }
+async function changePassword() {
+  const n = document.getElementById("pw-new").value;
+  const c = document.getElementById("pw-confirm").value;
+  if (n !== c) { LWApp.toast("Passwords don't match", "error"); return; }
+  if (n.length < 12) { LWApp.toast("Password must be at least 12 characters", "error"); return; }
+  await new Promise(r => setTimeout(r, 500));
+  LWApp.hideModal("password-modal");
+  LWApp.toast("Password updated ✓", "success");
+}
+
+// ─── Bank ──────────────────────────────────────────────────────────────────
+function showAddBankModal() { LWApp.showModal("add-bank-modal"); }
+async function connectBank() {
+  const name = document.getElementById("bank-name").value.trim();
+  if (!name) { LWApp.toast("Enter institution name", "error"); return; }
+  await new Promise(r => setTimeout(r, 600));
+  LWApp.hideModal("add-bank-modal");
+  LWApp.toast(`${name} connection initiated ✓`, "success");
+  document.getElementById("bank-name").value = "";
+}
+
+// ─── Clear Data ────────────────────────────────────────────────────────────
+async function clearData() {
+  if (!confirm("⚠️ This will delete ALL transactions. This cannot be undone. Continue?")) return;
+  // In production: call DELETE /transactions/all endpoint
+  LWApp.toast("All transactions cleared", "warning");
+}
+
+// ─── Init ──────────────────────────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", () => {
+  LWApp.checkAPI();
+  loadProfile();
+});
+</script>
+</body>
+</html>

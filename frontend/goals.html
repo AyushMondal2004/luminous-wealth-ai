@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Luminous Wealth | Goals</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}
+body{font-family:"Space Grotesk",sans-serif;background:#0a0a0c;color:#e2e2f0;min-height:100vh}
+.material-symbols-outlined{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;font-family:"Material Symbols Outlined"}
+.glass{background:rgba(17,17,21,0.6);backdrop-filter:blur(20px);border:1px solid rgba(37,37,48,0.8)}
+.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 70% 20%,rgba(0,228,117,0.05) 0%,transparent 60%),
+  radial-gradient(ellipse 40% 40% at 20% 80%,rgba(110,155,255,0.05) 0%,transparent 60%),#0a0a0c}
+nav{position:sticky;top:0;height:56px;background:rgba(10,10,12,0.9);backdrop-filter:blur(20px);border-bottom:1px solid rgba(37,37,48,0.5);display:flex;align-items:center;padding:0 24px;gap:20px;z-index:50}
+.logo{font-family:"Syne",sans-serif;font-weight:800;font-size:1rem;background:linear-gradient(135deg,#6e9bff,#c8b1f0);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-link{color:#8888a0;font-size:0.82rem;font-weight:500;text-decoration:none;transition:color 0.2s}
+.nav-link:hover,.nav-link.active{color:#6e9bff}
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:32px 24px}
+
+.goal-card{border-radius:20px;padding:24px;position:relative;overflow:hidden;transition:all 0.2s;cursor:pointer}
+.goal-card:hover{transform:translateY(-2px)}
+
+/* Progress ring */
+.ring-wrap{position:relative;width:72px;height:72px;flex-shrink:0}
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(37,37,48,0.8);stroke-width:5}
+.ring-fill{fill:none;stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset 1s ease}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#111115;border:1px solid rgba(37,37,48,0.8);border-radius:24px;padding:28px;width:100%;max-width:440px}
+.form-input{width:100%;background:rgba(10,10,12,0.8);border:1px solid rgba(37,37,48,0.8);border-radius:12px;padding:10px 14px;color:#e2e2f0;font-size:0.875rem;font-family:"Space Grotesk",sans-serif;outline:none;transition:border-color 0.2s}
+.form-input:focus{border-color:rgba(110,155,255,0.4)}
+.form-input::placeholder{color:#8888a0}
+.form-label{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:#8888a0;margin-bottom:5px;display:block}
+
+/* Progress bar */
+.pbar{height:5px;background:rgba(37,37,48,0.8);border-radius:99px;overflow:hidden;margin:12px 0}
+.pbar-fill{height:100%;border-radius:99px;transition:width 1s ease}
+
+/* Toast */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#18181e;border:1px solid #252530;color:#e2e2f0;padding:10px 18px;border-radius:12px;font-size:0.82rem;z-index:500;opacity:0;transition:opacity 0.3s;pointer-events:none}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+
+<nav>
+  <span class="logo">✦ Luminous</span>
+  <div class="flex items-center gap-5 ml-4">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="analytics.html" class="nav-link">Analytics</a>
+    <a href="ai-chat.html" class="nav-link">AI Chat</a>
+    <a href="goals.html" class="nav-link active">Goals</a>
+    <a href="alerts.html" class="nav-link">Alerts</a>
+    <a href="profile.html" class="nav-link">Profile</a>
+  </div>
+  <button onclick="showAddGoal()" class="ml-auto flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium" style="background:rgba(0,228,117,0.1);color:#00e475;border:1px solid rgba(0,228,117,0.2)">
+    <span class="material-symbols-outlined" style="font-size:16px">add</span> New Goal
+  </button>
+</nav>
+
+<main>
+  <div class="mb-10">
+    <div class="text-xs font-semibold uppercase tracking-widest" style="color:#00e475;margin-bottom:6px">Wealth Journey</div>
+    <h1 style="font-family:'Syne',sans-serif;font-weight:800;font-size:2.2rem;color:white;margin-bottom:6px">Financial Goals</h1>
+    <p style="color:#8888a0;font-size:0.9rem">Visualize and track your path to financial freedom</p>
+  </div>
+
+  <!-- Summary bar -->
+  <div id="summary-bar" class="glass rounded-2xl p-5 mb-8 flex flex-wrap gap-6">
+    <div class="text-center flex-1">
+      <div id="sum-total" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem;color:white">—</div>
+      <div style="font-size:0.72rem;color:#8888a0;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px">Total Target</div>
+    </div>
+    <div class="text-center flex-1">
+      <div id="sum-saved" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem;color:#00e475">—</div>
+      <div style="font-size:0.72rem;color:#8888a0;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px">Total Saved</div>
+    </div>
+    <div class="text-center flex-1">
+      <div id="sum-remaining" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem;color:#6e9bff">—</div>
+      <div style="font-size:0.72rem;color:#8888a0;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px">Remaining</div>
+    </div>
+    <div class="text-center flex-1">
+      <div id="sum-avg-progress" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.6rem;color:#c8b1f0">—</div>
+      <div style="font-size:0.72rem;color:#8888a0;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px">Avg Progress</div>
+    </div>
+  </div>
+
+  <!-- Goals grid -->
+  <div id="goals-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+    <div class="glass rounded-2xl p-6 flex items-center gap-3">
+      <div style="width:20px;height:20px;border:2px solid rgba(110,155,255,0.3);border-top-color:#6e9bff;border-radius:50%;animation:spin 0.7s linear infinite"></div>
+      <span style="color:#8888a0;font-size:0.875rem">Loading goals...</span>
+    </div>
+  </div>
+
+  <!-- AI Suggestions -->
+  <div id="ai-suggestions-section" class="mt-8 glass rounded-2xl p-6" style="display:none">
+    <div class="flex items-center gap-2 mb-5">
+      <span class="material-symbols-outlined" style="font-size:20px;color:#c8b1f0">auto_awesome</span>
+      <div style="font-weight:600;color:white">AI Goal Optimization</div>
+      <span style="font-size:0.7rem;padding:2px 8px;border-radius:99px;background:rgba(200,177,240,0.1);color:#c8b1f0;font-weight:600;letter-spacing:0.05em">CLAUDE AI</span>
+    </div>
+    <div id="ai-suggestions-content" style="color:#8888a0;font-size:0.875rem">Generating suggestions...</div>
+  </div>
+</main>
+
+<!-- Add Goal Modal -->
+<div id="add-goal-modal" class="modal-bg" style="display:none">
+  <div class="modal-box">
+    <div style="font-weight:700;font-size:1.1rem;color:white;margin-bottom:6px">Create Financial Goal</div>
+    <div style="color:#8888a0;font-size:0.8rem;margin-bottom:20px">Set a clear target to work toward</div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="form-label">Goal Name *</label>
+        <input id="g-name" class="form-input" placeholder="e.g. Emergency Fund, New Car, Vacation"/>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">Target Amount *</label>
+          <input id="g-target" class="form-input" type="number" placeholder="25000"/>
+        </div>
+        <div>
+          <label class="form-label">Already Saved</label>
+          <input id="g-saved" class="form-input" type="number" placeholder="0"/>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Target Date (optional)</label>
+        <input id="g-deadline" class="form-input" type="date"/>
+      </div>
+      <div>
+        <label class="form-label">Icon</label>
+        <select id="g-icon" class="form-input">
+          <option value="savings">💰 Savings</option>
+          <option value="home">🏠 Home</option>
+          <option value="directions_car">🚗 Car</option>
+          <option value="beach_access">🏖 Vacation</option>
+          <option value="school">🎓 Education</option>
+          <option value="verified_user">🛡 Emergency Fund</option>
+          <option value="favorite">❤️ Health</option>
+          <option value="flight">✈️ Travel</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex gap-3 mt-6">
+      <button onclick="hideAddGoal()" style="flex:1;padding:10px;border-radius:12px;background:rgba(37,37,48,0.5);color:#8888a0;border:none;cursor:pointer;font-family:inherit;font-size:0.875rem">Cancel</button>
+      <button onclick="createGoal()" style="flex:1;padding:10px;border-radius:12px;background:linear-gradient(135deg,#00e475,#00b85c);color:#001d0e;border:none;cursor:pointer;font-family:inherit;font-size:0.875rem;font-weight:700">Create Goal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit Modal -->
+<div id="deposit-modal" class="modal-bg" style="display:none">
+  <div class="modal-box">
+    <div style="font-weight:700;font-size:1.1rem;color:white;margin-bottom:6px">Add Deposit</div>
+    <input type="hidden" id="deposit-goal-id"/>
+    <div style="color:#8888a0;font-size:0.8rem;margin-bottom:20px">How much are you adding to this goal?</div>
+    <label class="form-label">Deposit Amount</label>
+    <input id="deposit-amount" class="form-input" type="number" placeholder="500" style="margin-bottom:16px"/>
+    <div class="flex gap-3">
+      <button onclick="hideDeposit()" style="flex:1;padding:10px;border-radius:12px;background:rgba(37,37,48,0.5);color:#8888a0;border:none;cursor:pointer;font-family:inherit;font-size:0.875rem">Cancel</button>
+      <button onclick="submitDeposit()" style="flex:1;padding:10px;border-radius:12px;background:linear-gradient(135deg,#6e9bff,#0f6df3);color:white;border:none;cursor:pointer;font-family:inherit;font-size:0.875rem;font-weight:700">Add Deposit 💰</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+<script src="js/api.js"></script>
+<script>
+const fmt = n => "$" + (n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtDate = d => d ? new Date(d).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : null;
+const $id = id => document.getElementById(id);
+
+const GOAL_COLORS = {
+  savings:"#6e9bff", home:"#c8b1f0", directions_car:"#00e475",
+  beach_access:"#ffb400", school:"#6e9bff", verified_user:"#00e475",
+  favorite:"#ff716c", flight:"#92b2ff"
+};
+
+function toast(msg, type="info") {
+  const el = $id("toast");
+  el.textContent = msg;
+  el.style.borderColor = type==="success"?"#00e475":type==="error"?"#ff716c":"#252530";
+  el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"), 3000);
+}
+
+function showAddGoal() { $id("add-goal-modal").style.display = "flex"; }
+function hideAddGoal() { $id("add-goal-modal").style.display = "none"; }
+function showDeposit(id) { $id("deposit-goal-id").value = id; $id("deposit-modal").style.display = "flex"; }
+function hideDeposit() { $id("deposit-modal").style.display = "none"; }
+
+function makeRingSVG(pct, color) {
+  const r = 28, c = 36;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  return `<svg class="ring-svg" width="72" height="72" viewBox="0 0 72 72">
+    <circle class="ring-bg" cx="${c}" cy="${c}" r="${r}"/>
+    <circle class="ring-fill" cx="${c}" cy="${c}" r="${r}" stroke="${color}"
+      stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+  </svg>`;
+}
+
+async function loadGoals() {
+  const goals = await LW.Goals.list();
+  const grid = $id("goals-grid");
+
+  if (!goals?.length) {
+    grid.innerHTML = `
+      <div class="glass rounded-2xl p-10 text-center col-span-3" style="border-style:dashed">
+        <span class="material-symbols-outlined" style="font-size:48px;color:#252530">flag</span>
+        <div style="color:#8888a0;margin-top:12px;font-size:0.9rem">No financial goals yet.</div>
+        <div style="color:#555570;font-size:0.8rem;margin-top:4px">Create your first goal to start tracking your progress</div>
+        <button onclick="showAddGoal()" style="margin-top:16px;padding:8px 20px;border-radius:12px;background:rgba(0,228,117,0.1);color:#00e475;border:1px solid rgba(0,228,117,0.2);cursor:pointer;font-size:0.82rem;font-family:inherit;font-weight:600">
+          + Create First Goal
+        </button>
+      </div>`;
+    return;
+  }
+
+  // Summary
+  const totalTarget  = goals.reduce((s,g)=>s+g.target_amount, 0);
+  const totalSaved   = goals.reduce((s,g)=>s+g.saved_amount, 0);
+  const avgProgress  = goals.reduce((s,g)=>s+g.progress_percentage, 0) / goals.length;
+  $id("sum-total").textContent     = fmt(totalTarget);
+  $id("sum-saved").textContent     = fmt(totalSaved);
+  $id("sum-remaining").textContent = fmt(totalTarget - totalSaved);
+  $id("sum-avg-progress").textContent = `${avgProgress.toFixed(0)}%`;
+
+  grid.innerHTML = goals.map(g => {
+    const color = GOAL_COLORS[g.icon] || "#6e9bff";
+    const pct   = g.progress_percentage;
+    const daysLeft = g.deadline ? Math.max(0, Math.ceil((new Date(g.deadline) - Date.now()) / 86400000)) : null;
+    const statusColor = pct >= 100 ? "#00e475" : pct >= 60 ? "#6e9bff" : pct >= 30 ? "#ffb400" : "#ff716c";
+    const statusLabel = pct >= 100 ? "Completed! 🎉" : pct >= 60 ? "On Track" : pct >= 30 ? "In Progress" : "Just Started";
+
+    return `
+      <div class="glass goal-card rounded-2xl" style="border-color:rgba(37,37,48,0.8)">
+        <!-- Header -->
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:16px">
+          <div style="width:44px;height:44px;border-radius:14px;background:rgba(${hexToRgb(color)},0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <span class="material-symbols-outlined" style="font-size:20px;color:${color}">${g.icon}</span>
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:600;color:white;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${g.name}</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:3px">
+              <div style="width:6px;height:6px;border-radius:50%;background:${statusColor}"></div>
+              <span style="font-size:0.72rem;color:${statusColor};font-weight:600">${statusLabel}</span>
+            </div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:white">${pct.toFixed(0)}%</div>
+          </div>
+        </div>
+
+        <!-- Amounts -->
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;margin-bottom:8px">
+          <span style="color:#8888a0">Saved: <strong style="color:${color}">${fmt(g.saved_amount)}</strong></span>
+          <span style="color:#8888a0">Target: <strong style="color:white">${fmt(g.target_amount)}</strong></span>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="pbar"><div class="pbar-fill" style="background:${color};width:${pct}%"></div></div>
+
+        <!-- Remaining + deadline -->
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:#8888a0;margin-bottom:16px">
+          <span>Remaining: ${fmt(g.target_amount - g.saved_amount)}</span>
+          ${daysLeft !== null ? `<span>${daysLeft > 0 ? daysLeft + " days left" : "Deadline passed"}</span>` : ""}
+          ${g.deadline && !daysLeft ? `<span>Due: ${fmtDate(g.deadline)}</span>` : ""}
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;gap:8px">
+          <button onclick="showDeposit(${g.id})" style="flex:1;padding:8px;border-radius:10px;background:rgba(${hexToRgb(color)},0.08);color:${color};border:1px solid rgba(${hexToRgb(color)},0.2);cursor:pointer;font-size:0.78rem;font-weight:600;font-family:inherit;transition:all 0.15s" onmouseover="this.style.background='rgba(${hexToRgb(color)},0.15)'" onmouseout="this.style.background='rgba(${hexToRgb(color)},0.08)'">
+            + Deposit
+          </button>
+          <button onclick="deleteGoal(${g.id})" style="padding:8px 12px;border-radius:10px;background:rgba(37,37,48,0.5);color:#8888a0;border:1px solid rgba(37,37,48,0.8);cursor:pointer;font-size:0.78rem;font-family:inherit;transition:all 0.15s" title="Delete goal">
+            <span class="material-symbols-outlined" style="font-size:14px;vertical-align:-2px">delete</span>
+          </button>
+        </div>
+      </div>`;
+  }).join("") + `
+    <div class="glass rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer" style="border-style:dashed;min-height:200px" onclick="showAddGoal()"
+      onmouseover="this.style.borderColor='rgba(0,228,117,0.3)'" onmouseout="this.style.borderColor='rgba(37,37,48,0.8)'">
+      <span class="material-symbols-outlined" style="font-size:36px;color:#252530">add</span>
+      <div style="color:#555570;font-size:0.82rem;margin-top:8px">Add New Goal</div>
+    </div>`;
+
+  // Load AI suggestions
+  loadAISuggestions(goals);
+}
+
+async function loadAISuggestions(goals) {
+  const section = $id("ai-suggestions-section");
+  section.style.display = "block";
+
+  const msg = `I have these financial goals: ${goals.map(g=>`${g.name} (${g.progress_percentage.toFixed(0)}% complete, $${g.saved_amount.toFixed(0)} of $${g.target_amount.toFixed(0)})`).join(", ")}. Give me 3 specific, actionable suggestions to reach them faster. Be concise and practical.`;
+  const data = await LW.AIAdvisor.chat(msg, true);
+
+  if (data?.reply) {
+    $id("ai-suggestions-content").innerHTML = data.reply
+      .replace(/\n\n/g,"<br><br>").replace(/\n/g,"<br>")
+      .replace(/\*\*(.*?)\*\*/g,"<strong style='color:#e2e2f0'>$1</strong>");
+  } else {
+    $id("ai-suggestions-content").textContent = "Connect to the backend and set your ANTHROPIC_API_KEY for AI-powered goal suggestions.";
+  }
+}
+
+async function createGoal() {
+  const name   = $id("g-name").value.trim();
+  const target = parseFloat($id("g-target").value);
+  if (!name || !target) { toast("Name and target required", "error"); return; }
+
+  const result = await LW.Goals.create({
+    name, target_amount: target,
+    saved_amount: parseFloat($id("g-saved").value) || 0,
+    deadline: $id("g-deadline").value || null,
+    icon: $id("g-icon").value,
+    color: "primary"
+  });
+
+  if (result) {
+    hideAddGoal();
+    toast("Goal created! 🎯", "success");
+    ["g-name","g-target","g-saved","g-deadline"].forEach(id => $id(id).value = "");
+    loadGoals();
+  } else {
+    toast("Failed — is the backend running?", "error");
+  }
+}
+
+async function submitDeposit() {
+  const id     = $id("deposit-goal-id").value;
+  const amount = parseFloat($id("deposit-amount").value);
+  if (!amount) { toast("Enter a valid amount", "error"); return; }
+
+  const result = await LW.Goals.deposit(id, amount);
+  if (result) {
+    hideDeposit();
+    $id("deposit-amount").value = "";
+    toast(`+${fmt(amount)} added! 💰`, "success");
+    loadGoals();
+  } else {
+    toast("Failed — is the backend running?", "error");
+  }
+}
+
+async function deleteGoal(id) {
+  if (!confirm("Delete this goal?")) return;
+  await LW.Goals.delete(id);
+  toast("Goal deleted", "success");
+  loadGoals();
+}
+
+// Helper: convert hex to r,g,b for rgba
+function hexToRgb(hex) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  return `${r},${g},${b}`;
+}
+
+loadGoals();
+</script>
+</body>
+</html>
